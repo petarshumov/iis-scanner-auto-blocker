@@ -108,6 +108,9 @@ The production watcher is pinned to one estate. This build generalizes those pin
 - A few requests land between the state save and the configuration commit. The order is kept because the reverse risks a live deny with no expiry.
 - `Save-State` prunes `history` entries older than 7 days and the longest block is 7 days, so an address that returns after a 7-day block is treated as fresh. The strike compare in the script looks back further than the retained history does; the effective strike memory is about a week.
 - Alert cooldowns mean that silence right after a deploy proves nothing until the cooldown would have lapsed.
+- `-BlockSite` and `-MainSiteDir` should normally name the same site: traffic on the main site is what qualifies an address for a block, and the deny is written at the block site.
+- `-AllowCidr` entries that are not a valid `a.b.c.d/n` are ignored without a log line. Check the parameter after a deploy by reading the `START` line and the first run's output.
+- A fresh address whose probes only ever draw 3xx redirects is not counted in the sensitive-path rules until one of its requests draws a 2xx or a 4xx. Only addresses already in `history` have their 3xx counted.
 
 ## License
 
