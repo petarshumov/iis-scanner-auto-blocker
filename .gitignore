@@ -1,0 +1,5 @@
+State/
+outbox/
+*.log
+*.corrupt-*
+*.bak
