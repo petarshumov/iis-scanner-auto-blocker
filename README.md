@@ -98,6 +98,10 @@ pwsh -NoProfile -File tests/run-all.ps1
 
 Last result: 85 of 85 checks pass across 6 suites (PowerShell 7.7 on Linux). The same suites pass under Windows PowerShell 5.1, which is the runtime the production task uses. The fixtures build synthetic W3C and HTTPERR logs with documentation addresses and run the watcher in report-only mode, so they need no IIS. CI runs them on `windows-latest` and `ubuntu-latest`.
 
+## Differences from the host it runs on
+
+The production watcher is pinned to one estate. This build generalizes those pins into parameters: the site roles (`-MainSiteDir`, `-ApiSiteDir`, `-UiSiteDir`), the display labels (`-SiteLabels`), the mail settings, the state directory and the block site. The internal address ranges that never qualify for a block are the RFC 1918, loopback, link-local and unique-local ranges plus whatever you pass in `-AllowCidr`; the production host's own range is not in this file. The exploit signature matches payload shapes in the URI and a small set of user-agent tokens; add your own tokens to the `$rxExp` pattern if you have them. One behavior fix landed during the port: `ConvertFrom-Json` under PowerShell 7 turns ISO timestamps into `DateTime` values that `ConvertTo-Json` renders in local culture, so `Parse-Utc` now treats a timestamp with no kind as UTC. The watcher only ever writes UTC.
+
 ## Known limits
 
 - The HTTP stack rejects malformed URLs with a 400 before the site-level deny runs, so for that traffic the deny changes nothing. The deny stays because it still catches well-formed requests. `403.503` after a block is the status that proves the deny is answering; a 400 does not.
